@@ -2,8 +2,6 @@
 	heap
 	This question requires you to implement a binary heap function
 */
-// I AM NOT DONE
-
 use std::cmp::Ord;
 use std::default::Default;
 
@@ -37,7 +35,17 @@ where
     }
 
     pub fn add(&mut self, value: T) {
-        //TODO
+        self.items.push(value);
+        self.count += 1;
+        let mut i = self.count;
+        while i > 1 {
+            let p = self.parent_idx(i);
+            if !(self.comparator)(&self.items[i], &self.items[p]) {
+                break;
+            }
+            self.items.swap(i, p);
+            i = p;
+        }
     }
 
     fn parent_idx(&self, idx: usize) -> usize {
@@ -57,8 +65,13 @@ where
     }
 
     fn smallest_child_idx(&self, idx: usize) -> usize {
-        //TODO
-		0
+        let l = self.left_child_idx(idx);
+        let r = self.right_child_idx(idx);
+        if r <= self.count && (self.comparator)(&self.items[r], &self.items[l]) {
+            r
+        } else {
+            l
+        }
     }
 }
 
@@ -84,8 +97,21 @@ where
     type Item = T;
 
     fn next(&mut self) -> Option<T> {
-        //TODO
-		None
+        if self.count == 0 {
+            return None;
+        }
+        let top = self.items.swap_remove(1);
+        self.count -= 1;
+        let mut i = 1;
+        while self.children_present(i) {
+            let c = self.smallest_child_idx(i);
+            if !(self.comparator)(&self.items[c], &self.items[i]) {
+                break;
+            }
+            self.items.swap(i, c);
+            i = c;
+        }
+        Some(top)
     }
 }
 
